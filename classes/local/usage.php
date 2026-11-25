@@ -41,6 +41,7 @@ class usage {
      * @param string|null $budgetduration LiteLLM budget_duration string, e.g. "14d", "1mo".
      * @param int|null $resetat Unix timestamp when spend resets, or null.
      * @param int|null $expiresat Unix timestamp when the key expires, or null.
+     * @param float|null $percentused Percent of budget used (0-100), or null when unlimited/unknown.
      * @param string|null $error Machine-readable error code when not available.
      * @param string|null $detail Human-readable diagnostic detail (never contains secrets).
      * @param string|null $shopurl URL where new credit can be purchased, or null.
