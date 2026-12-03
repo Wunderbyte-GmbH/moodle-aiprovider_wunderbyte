@@ -141,3 +141,7 @@ db/                          tables, capability, web service, hook, upgrade, uni
 lang/en/                     language strings
 tests/                       PHPUnit tests
 ```
+
+## License
+
+GNU GPL v3 or later, see `LICENSE`. Copyright 2026 Wunderbyte GmbH <info@wunderbyte.at>.
