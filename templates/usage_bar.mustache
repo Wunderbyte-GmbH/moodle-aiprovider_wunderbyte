@@ -75,7 +75,11 @@
             aria-valuenow="{{percent}}" aria-valuemin="0" aria-valuemax="100" aria-label="{{heading}}">
             <div class="progress-bar {{barclass}}" style="width: {{percent}}%;"></div>
         </div>
-        <div class="d-flex justify-content-between small text-muted mt-1">
+        {{!
+            The gap keeps the two labels apart where the widget is only as wide as its content,
+            as in a form element, which lays its content out as a flex item.
+        }}
+        <div class="d-flex justify-content-between small text-muted mt-1" style="gap: 1rem;">
             <span>{{usedlabel}}</span>
             <span>
                 {{#resetlabel}}{{resetlabel}}{{/resetlabel}}

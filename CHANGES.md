@@ -7,6 +7,7 @@
 * Improvement: German language pack. The plugin ships English and German, and a test keeps the two packs in step.
 * Improvement: `version.php` names the supported Moodle versions (5.0 to 5.3).
 * Improvement: The package carries the GPL v3 licence file, and the two templates name package, copyright and licence in their header.
+* Bugfix: The two labels under the AI credit bar (the share used and the reset or expiry date) no longer run together in the form of a provider instance, where the bar is only as wide as its content.
 
 ## Version 2026111800 (1.0.3)
 * Feature: New action "Inspect image" (`inspect_image`) that sends a text prompt together with one or more images to a model that reads images, with its own model setting per provider instance and its own result table; the stored record keeps prompt and answer, not the image.
