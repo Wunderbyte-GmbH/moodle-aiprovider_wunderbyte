@@ -66,9 +66,10 @@ core_ai action  ->  process_<action>  ->  abstract_processor  ->  endpoint of th
   `process_inspect_image` adds the images as content parts; `process_generate_embeddings` calls
   the embeddings endpoint; `process_generate_image` calls the images endpoint and stores the image
   as a draft file with Moodle's watermark for AI images.
-* Every request carries a hash of the site identifier and the user id (`user`), the URL of the
-  site (`metadata.moodle_site`) and the name of the action (`metadata.action`). See "Data and
-  privacy" below.
+* Every request carries a hash of the site identifier and the user id (`user`). A request to the
+  Wunderbyte AI service (`llm.wunderbyte.at`) also carries the URL of the site
+  (`metadata.moodle_site`) and the name of the action (`metadata.action`); a request to another
+  service carries no `metadata` field. See "Data and privacy" below.
 
 ## Configuration
 
@@ -101,9 +102,11 @@ The provider counts as configured as soon as an API key is entered.
 ## Data and privacy
 
 **Sent to the AI service** with every request: the prompt (or the text to embed), for
-`inspect_image` the images, for `generate_image` the size and quality asked for, the model name, a hash of the site identifier and the user id, the URL
-of the Moodle site and the name of the action. The site URL lets the operator of the service see
-which sites use a key. Names and email addresses are not added by this plugin; whatever the prompt
+`inspect_image` the images, for `generate_image` the size and quality asked for, the model name and
+a hash of the site identifier and the user id. A request to the Wunderbyte AI service
+(`llm.wunderbyte.at`) also carries the URL of the Moodle site and the name of the action: the site
+URL lets the operator of the service see which sites use a key. A request to another service
+carries neither. Names and email addresses are not added by this plugin; whatever the prompt
 contains is sent as it is.
 
 **Stored on the Moodle site**: one row per call with the request and the answer, in the tables

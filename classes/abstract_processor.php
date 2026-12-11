@@ -33,6 +33,9 @@ use Psr\Http\Message\UriInterface;
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 abstract class abstract_processor extends process_base {
+    /** @var string Host of the Wunderbyte gateway, the only service that reads the request metadata of this plugin. */
+    protected const GATEWAY_HOST = 'llm.wunderbyte.at';
+
     /**
      * Get the endpoint URI.
      *
@@ -40,6 +43,15 @@ abstract class abstract_processor extends process_base {
      */
     protected function get_endpoint(): UriInterface {
         return new Uri((string)$this->provider->actionconfig[$this->action::class]['settings']['endpoint']);
+    }
+
+    /**
+     * Whether the endpoint of this action belongs to the Wunderbyte gateway.
+     *
+     * @return bool
+     */
+    protected function endpoint_is_the_gateway(): bool {
+        return strtolower($this->get_endpoint()->getHost()) === self::GATEWAY_HOST;
     }
 
     /**
@@ -114,11 +126,14 @@ abstract class abstract_processor extends process_base {
     /**
      * Identify this site and the request role in the request payload via LiteLLM request metadata.
      *
+     * Only a request to the Wunderbyte gateway carries the metadata. Another OpenAI-compatible service has no use
+     * for it, a strict one refuses the request (the OpenAI chat API accepts `metadata` only together with `store`),
+     * and the URL of the site has no reason to leave for it. A request to any other host is returned unchanged.
+     *
      * The proxy uses metadata.moodle_site to attribute API keys to the Moodle sites
      * actually using them (key management and support) - no separate call, the value
      * rides on the requests that are sent anyway. The transmission is documented in
-     * the privacy provider and in README "Data & privacy". `metadata` is a
-     * first-class request field on LiteLLM and the OpenAI chat API.
+     * the privacy provider and in README "Data and privacy".
      *
      * metadata.action names the action that sends the request (planner_decide, planner_construct,
      * generate_agent_reply, generate_text, ...). The gateway applies request parameters such as
@@ -130,6 +145,10 @@ abstract class abstract_processor extends process_base {
      */
     protected function attach_site_metadata(RequestInterface $request): RequestInterface {
         global $CFG;
+
+        if (!$this->endpoint_is_the_gateway()) {
+            return $request;
+        }
 
         $body = json_decode((string)$request->getBody());
         if (!is_object($body)) {

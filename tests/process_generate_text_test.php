@@ -93,6 +93,21 @@ final class process_generate_text_test extends \advanced_testcase {
     }
 
     /**
+     * A provider like the one of setUp, whose generate_text points to the Wunderbyte gateway.
+     *
+     * @return \core_ai\provider
+     */
+    private function create_gateway_provider(): \core_ai\provider {
+        return $this->create_provider(
+            actionclass: \core_ai\aiactions\generate_text::class,
+            actionconfig: [
+                'endpoint' => 'https://llm.wunderbyte.at/v1/chat/completions',
+                'systeminstruction' => get_string('action_generate_text_instruction', 'core_ai'),
+            ],
+        );
+    }
+
+    /**
      * The site identifies itself in the request payload: attach_site_metadata adds
      * metadata.moodle_site (the wwwroot) so the LiteLLM proxy can attribute the API
      * key to the sites actually using it - without any additional call.
@@ -100,7 +115,7 @@ final class process_generate_text_test extends \advanced_testcase {
     public function test_attach_site_metadata_adds_wwwroot(): void {
         global $CFG;
 
-        $processor = new process_generate_text($this->provider, $this->action);
+        $processor = new process_generate_text($this->create_gateway_provider(), $this->action);
 
         $method = new \ReflectionMethod($processor, 'create_request_object');
         $request = $method->invoke($processor, 1);
@@ -123,7 +138,7 @@ final class process_generate_text_test extends \advanced_testcase {
     public function test_attach_site_metadata_preserves_existing_metadata(): void {
         global $CFG;
 
-        $processor = new process_generate_text($this->provider, $this->action);
+        $processor = new process_generate_text($this->create_gateway_provider(), $this->action);
 
         $body = (object) [
             'model' => 'test',
@@ -138,6 +153,47 @@ final class process_generate_text_test extends \advanced_testcase {
         $this->assertSame($CFG->wwwroot, $result->metadata->moodle_site);
         $this->assertSame('generate_text', $result->metadata->action);
         $this->assertSame(['abc'], $result->metadata->tags);
+    }
+
+    /**
+     * A request to another service carries no metadata: such a service has no use for the site URL and the
+     * action name, and a strict one (the OpenAI chat API without `store`) refuses a request with the field.
+     * The provider of this test class points to api.openai.com.
+     */
+    public function test_attach_site_metadata_leaves_a_request_to_another_service_unchanged(): void {
+        $processor = new process_generate_text($this->provider, $this->action);
+
+        $method = new \ReflectionMethod($processor, 'create_request_object');
+        $request = $method->invoke($processor, 1);
+        $before = (string)$request->getBody();
+
+        $attach = new \ReflectionMethod($processor, 'attach_site_metadata');
+        $request = $attach->invoke($processor, $request);
+
+        $after = (string)$request->getBody();
+        $this->assertSame($before, $after);
+        $this->assertObjectNotHasProperty('metadata', json_decode($after));
+        $this->assertStringNotContainsString('moodle_site', $after);
+    }
+
+    /**
+     * The host decides, in any spelling: a gateway endpoint written in capitals still gets the metadata.
+     */
+    public function test_attach_site_metadata_knows_the_gateway_in_any_spelling(): void {
+        $provider = $this->create_provider(
+            actionclass: \core_ai\aiactions\generate_text::class,
+            actionconfig: ['endpoint' => 'https://LLM.Wunderbyte.AT/v1/chat/completions'],
+        );
+        $processor = new process_generate_text($provider, $this->action);
+
+        $method = new \ReflectionMethod($processor, 'create_request_object');
+        $request = $method->invoke($processor, 1);
+
+        $attach = new \ReflectionMethod($processor, 'attach_site_metadata');
+        $request = $attach->invoke($processor, $request);
+
+        $body = json_decode((string)$request->getBody());
+        $this->assertSame('generate_text', $body->metadata->action);
     }
 
     /**
