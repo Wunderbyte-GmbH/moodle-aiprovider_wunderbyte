@@ -79,7 +79,10 @@ $string['privacy:metadata:table:generate_content'] = 'Die Anfragen der Aktion �
 $string['privacy:metadata:table:generate_embeddings'] = 'Die Texte der Aktion „Embeddings generieren“ und die dafür erstellten Embeddings. Das KI-Subsystem von Moodle hält fest, welche Person eine Anfrage gesendet hat.';
 $string['privacy:metadata:table:inspect_image'] = 'Die Fragen der Aktion „Bild prüfen“ und die Antworten darauf; die Bilder werden nicht gespeichert. Das KI-Subsystem von Moodle hält fest, welche Person eine Anfrage gesendet hat.';
 $string['privacy:metadata:table:planner_decide'] = 'Die Anfragen der Aktionen „Planer: Aufgabe auswählen“ und „Planer: Parameter aufbauen“ und die Antworten darauf. Das KI-Subsystem von Moodle hält fest, welche Person eine Anfrage gesendet hat.';
+$string['retentiondays'] = 'Anfragen und Antworten aufbewahren für (Tage)';
+$string['retentiondays_help'] = 'Die Aktionen dieses Providers speichern die Anfrage an den KI-Dienst und seine Antwort. Eine tägliche Aufgabe leert sie, sobald sie älter als diese Anzahl von Tagen sind; die Token-Zahlen bleiben erhalten. 0 = diese Instanz setzt keine Grenze. Bei einem Aufruf wird nicht gespeichert, welche Instanz ihn gemacht hat, daher gilt die Einstellung für die Aufrufe aller Instanzen dieses Providers. Haben die Instanzen verschiedene Werte, gilt der kürzeste.';
 $string['systeminstruction'] = 'Systemanweisung';
+$string['task_cleanup_old_calls'] = 'Alte KI-Anfragen und -Antworten leeren';
 $string['usage_buy_new'] = 'Neues KI-Guthaben holen';
 $string['usage_days_left'] = 'noch {$a} Tage';
 $string['usage_detail_badresponse'] = 'Die Antwort auf die Verbrauchsabfrage konnte nicht gelesen werden.';

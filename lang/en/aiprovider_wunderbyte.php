@@ -79,7 +79,10 @@ $string['privacy:metadata:table:generate_content'] = 'The requests of the action
 $string['privacy:metadata:table:generate_embeddings'] = 'The texts of the action "Generate embeddings" and the embeddings created for them. The AI subsystem of Moodle records which user sent a request.';
 $string['privacy:metadata:table:inspect_image'] = 'The questions of the action "Inspect image" and the answers to them; the images are not stored. The AI subsystem of Moodle records which user sent a request.';
 $string['privacy:metadata:table:planner_decide'] = 'The requests of the actions "Planner decide" and "Planner construct" and the answers to them. The AI subsystem of Moodle records which user sent a request.';
+$string['retentiondays'] = 'Keep requests and answers for (days)';
+$string['retentiondays_help'] = 'The actions of this provider store the request sent to the AI service and its answer. A daily task empties them once they are older than this number of days; the token counts stay. 0 = no limit from this instance. A call does not record which instance made it, so the setting applies to the calls of all instances of this provider. If the instances have different values, the shortest one applies.';
 $string['systeminstruction'] = 'System instruction';
+$string['task_cleanup_old_calls'] = 'Empty old AI requests and answers';
 $string['usage_buy_new'] = 'Get new AI credit';
 $string['usage_days_left'] = '{$a} days left';
 $string['usage_detail_badresponse'] = 'The answer of the usage service could not be read.';

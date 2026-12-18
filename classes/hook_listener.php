@@ -16,6 +16,7 @@
 
 namespace aiprovider_wunderbyte;
 
+use aiprovider_wunderbyte\local\call_retention;
 use core_ai\hook\after_ai_provider_form_hook;
 
 /**
@@ -43,6 +44,18 @@ class hook_listener {
         $mform->setType('apikey', PARAM_TEXT);
         $mform->addRule('apikey', get_string('required'), 'required', null, 'client');
         $mform->addHelpButton('apikey', 'apikey', 'aiprovider_wunderbyte');
+
+        // How long the requests and answers of the actions are kept (see local\call_retention).
+        $mform->addElement(
+            'text',
+            call_retention::CONFIG_KEY,
+            get_string('retentiondays', 'aiprovider_wunderbyte'),
+            ['size' => 5],
+        );
+        $mform->setType(call_retention::CONFIG_KEY, PARAM_INT);
+        $mform->setDefault(call_retention::CONFIG_KEY, call_retention::DEFAULT_DAYS);
+        $mform->addRule(call_retention::CONFIG_KEY, get_string('required'), 'required', null, 'client');
+        $mform->addHelpButton(call_retention::CONFIG_KEY, 'retentiondays', 'aiprovider_wunderbyte');
 
         // Show the live AI credit/usage bar for managers and admins. The bar
         // reads the instance id from the form at runtime (see initFromForm).
