@@ -79,6 +79,7 @@ core_ai action  ->  process_<action>  ->  abstract_processor  ->  endpoint of th
 | Setting | Where | Notes |
 |---|---|---|
 | API key | Provider instance | Required. Sent as `Bearer` token to the endpoints of the actions, and to the usage service of the same host for the AI credit bar. |
+| Keep requests and answers for (days) | Provider instance | Required, default 90. A daily task empties the stored request and answer of older calls; `0` sets no limit. With several instances the shortest value applies, see "Data and privacy". |
 | API endpoint | Per action | Default `https://llm.wunderbyte.at/v1/chat/completions`, for embeddings `https://llm.wunderbyte.at/v1/embeddings`, for images `https://llm.wunderbyte.at/v1/images/generations`. |
 | Model | Per action | Defaults: `wunderbyte-privat-mini` for `planner_decide`, `wunderbyte-privat-content` for `generate_content`, `wunderbyte-embeddings` for embeddings, `wunderbyte-privat` for the other chat actions, none for `generate_image`. |
 | System instruction | Per chat action | Empty by default; for `summarise_text` and `explain_text` the instruction Moodle defines. |
@@ -122,6 +123,15 @@ AI subsystem in its own tables, and a generated image as a file of the user.
 answers of a user (`classes/privacy/provider.php`). A deletion empties the request and the answer
 of a row and keeps the row with its token counts, as Moodle does for its own AI action tables.
 
+**Retention**: the scheduled task `cleanup_old_calls_task` (daily at 04:20) empties the request and
+the answer of every call older than the setting "Keep requests and answers for (days)" of the
+provider instance (default 90 days, `0` = no limit). The row, its token counts and its row in
+`ai_action_register` stay, as in a deletion through the Privacy API. The register records the plugin,
+not the instance, so a call cannot be matched to the instance that made it: with several instances the
+shortest period applies. An instance saved before this setting existed counts as 90 days, and so do
+calls left over when no instance exists. The calls of Moodle's own actions are not touched; Moodle
+keeps them in its own tables.
+
 ## File layout
 
 ```
@@ -134,13 +144,15 @@ classes/
   form/                      settings forms of the actions
   local/usage.php            the usage of a key as one value object
   local/action_tables.php    which action stores its calls in which table
+  local/call_retention.php   how long the requests and answers of the calls are kept
   local/*_seeder.php         upgrade helpers that add a new action to existing instances
   external/get_usage.php     web service of the AI credit bar
-  hook_listener.php          adds the API key field and the AI credit bar to the provider form
+  hook_listener.php          adds the API key, the retention period and the AI credit bar to the provider form
   privacy/provider.php       Privacy API
+  task/cleanup_old_calls_task.php  empties the requests and answers of old calls
 amd/src/usage_bar.js         the AI credit bar
 templates/                   usage_bar and usage_bar_compact
-db/                          tables, capability, web service, hook, upgrade, uninstall
+db/                          tables, capability, web service, hook, scheduled task, upgrade, uninstall
 lang/en/                     language strings
 tests/                       PHPUnit tests
 ```
